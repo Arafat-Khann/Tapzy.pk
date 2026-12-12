@@ -4,7 +4,7 @@ import { SITE, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Delivery and returns",
-  description: "Delivery charges, payment options and what to do if something is wrong with your Tapzypk order.",
+  description: "Delivery charges, payment options and free replacement if your Tapzypk card arrives damaged or doesn't work.",
   alternates: { canonical: "/delivery-returns/" },
 };
 
@@ -20,9 +20,10 @@ export default function DeliveryReturnsPage() {
       <p>Each card is set up for you before it ships, so we may contact you for your Google, LinkedIn or Instagram details first.</p>
       <h2>Payment</h2>
       <p>Pay cash when your order arrives, or send an advance payment by JazzCash or UBL bank transfer.</p>
-      <h2>If something is wrong</h2>
+      <h2>Free replacement</h2>
       <p>
-        If your card arrives damaged, doesn&apos;t work or isn&apos;t what you ordered, send us your order number and a photo on WhatsApp at{" "}
+        If your card arrives damaged or doesn&apos;t work, we&apos;ll replace it for free. Send us your order number and a photo or video of the problem on
+        WhatsApp at{" "}
         <a href={whatsappLink(`Assalam o Alaikum ${SITE.name}, there is a problem with my order.`)} target="_blank" rel="noopener noreferrer">
           {SITE.whatsappDisplay}
         </a>

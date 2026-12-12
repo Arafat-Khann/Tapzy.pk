@@ -62,7 +62,7 @@ export function ProductPage({ id }: { id: ProductId }) {
           <p className="lead">{product.summary}</p>
           <BuyBox id={product.id} name={product.name} packs={product.packs} />
           <ul className="checks">
-            {[...product.points, "Cash on Delivery across Pakistan"].map((point) => (
+            {[...product.points, "Cash on Delivery across Pakistan", "Free replacement if it arrives damaged or doesn't work"].map((point) => (
               <li key={point}>
                 <CheckIcon /> {point}
               </li>

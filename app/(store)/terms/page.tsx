@@ -22,6 +22,8 @@ export default function TermsPage() {
       </p>
       <h2>Payment</h2>
       <p>You can pay cash on delivery or in advance. We check advance payments before we process the order.</p>
+      <h2>Replacement</h2>
+      <p>If your card arrives damaged or doesn&apos;t work, we replace it for free.</p>
       <h2>Your details</h2>
       <p>
         We set up your card with the business name, profile or link you give us, so please check that it&apos;s correct. Only order cards for a business or
