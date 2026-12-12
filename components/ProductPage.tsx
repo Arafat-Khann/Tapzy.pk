@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DELIVERY_FEE, deliveryFor, FREE_DELIVERY_FROM, getProduct, PRODUCTS, rs, type ProductId } from "@/lib/catalog";
-import { SITE } from "@/lib/site";
+import { REPLACEMENT_DAYS, SITE } from "@/lib/site";
 import { BuyBox } from "./BuyBox";
 import { Faq } from "./Faq";
 import { Gallery } from "./Gallery";
@@ -62,7 +62,7 @@ export function ProductPage({ id }: { id: ProductId }) {
           <p className="lead">{product.summary}</p>
           <BuyBox id={product.id} name={product.name} packs={product.packs} />
           <ul className="checks">
-            {[...product.points, "Cash on Delivery across Pakistan", "Free replacement if it arrives damaged or doesn't work"].map((point) => (
+            {[...product.points, "Cash on Delivery across Pakistan", `${REPLACEMENT_DAYS}-day free replacement if it arrives damaged or doesn't work`].map((point) => (
               <li key={point}>
                 <CheckIcon /> {point}
               </li>

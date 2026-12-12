@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, rs } from "@/lib/catalog";
-import { SITE } from "@/lib/site";
+import { REPLACEMENT_DAYS, SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Terms of service", robots: { index: false }, alternates: { canonical: "/terms/" } };
 
@@ -23,7 +23,7 @@ export default function TermsPage() {
       <h2>Payment</h2>
       <p>You can pay cash on delivery or in advance. We check advance payments before we process the order.</p>
       <h2>Replacement</h2>
-      <p>If your card arrives damaged or doesn&apos;t work, we replace it for free.</p>
+      <p>If your card arrives damaged or doesn&apos;t work, tell us within {REPLACEMENT_DAYS} days of receiving your order and we replace it for free.</p>
       <h2>Your details</h2>
       <p>
         We set up your card with the business name, profile or link you give us, so please check that it&apos;s correct. Only order cards for a business or

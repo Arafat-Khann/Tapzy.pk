@@ -5,6 +5,9 @@ export const SITE = {
   whatsappDisplay: "+92 337 5392447",
 };
 
+/** Days after delivery in which a damaged or faulty card is replaced free. */
+export const REPLACEMENT_DAYS = 7;
+
 /** Where customers send advance payments. */
 export const ADVANCE_PAYMENT = [
   { method: "JazzCash", number: "03375392447", holder: "Arafat Khan" },
