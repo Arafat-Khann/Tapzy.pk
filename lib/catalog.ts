@@ -118,9 +118,9 @@ export const PRODUCTS: Product[] = [
     summary:
       "We design the card around your logo, name and colours. It opens your Google review page with a tap or a scan, just like our standard card.",
     packs: [
-      { sku: "custom-1", label: "1 card", cards: 1, price: 2500 },
-      { sku: "custom-2", label: "2 cards", cards: 2, price: 4500 },
-      { sku: "custom-3", label: "3 cards", cards: 3, price: 6500, tag: "Best value" },
+      { sku: "custom-1", label: "1 card", cards: 1, price: 2500, was: 4000 },
+      { sku: "custom-2", label: "2 cards", cards: 2, price: 4500, was: 7000 },
+      { sku: "custom-3", label: "3 cards", cards: 3, price: 6500, was: 10000, tag: "Best value" },
     ],
     images: [{ src: "/images/custom-card.jpg", alt: "Google review card designed in green with a restaurant's own name" }],
     points: ["Designed with your logo, name and colours", "Set up for your business before it ships", "Works with iPhone and Android"],
