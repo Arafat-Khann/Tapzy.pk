@@ -1,0 +1,16 @@
+export const SITE = {
+  name: "Tapzypk",
+  url: "https://www.tapzypk.me",
+  whatsapp: "923375392447",
+  whatsappDisplay: "+92 337 5392447",
+};
+
+/** Where customers send advance payments. */
+export const ADVANCE_PAYMENT = [
+  { method: "JazzCash", number: "03375392447", holder: "Arafat Khan" },
+  { method: "UBL Bank", number: "0230377702433", holder: "Arafat Khan" },
+];
+
+export function whatsappLink(message: string, number = SITE.whatsapp) {
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}

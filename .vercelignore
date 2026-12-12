@@ -1,3 +1,8 @@
 _originals/
-scripts/
-Tapzy_logo.png
+.venv/
+Product/
+real-product/
+product-images/
+Gained-Reviews/
+supabase/
+*.md
