@@ -31,51 +31,12 @@ export type Product = {
   images: { src: string; alt: string }[];
   points: string[];
   specs: [string, string][];
-  faqs: { q: string; a: string }[];
   setup: SetupKey;
   showResults: boolean;
   lowStock?: boolean;
   metaTitle: string;
   metaDescription: string;
 };
-
-const REVIEW_FAQS = [
-  {
-    q: "Where do I get my Google review link?",
-    a: "You don't need it to order. Send us your business name on WhatsApp and we'll find the link and set up your card before it ships.",
-  },
-  {
-    q: "What if a customer's phone doesn't have NFC?",
-    a: "They can open the camera and scan the printed QR code. It opens the same review page.",
-  },
-  {
-    q: "Can I change the link later?",
-    a: "The NFC chip can be reprogrammed. Message us on WhatsApp and we'll help you do it.",
-  },
-  {
-    q: "How do I pay?",
-    a: "Pay cash when your order arrives, or send an advance payment by JazzCash or UBL bank transfer.",
-  },
-];
-
-const PROFILE_FAQS = (network: string) => [
-  {
-    q: "Does the other person need an app?",
-    a: `No. They tap the card with an NFC phone or scan the QR code, and your ${network} profile opens.`,
-  },
-  {
-    q: "Does it work with iPhone and Android?",
-    a: "Yes. It works with NFC phones on both, and the QR code works with any phone camera.",
-  },
-  {
-    q: "Can I change the profile later?",
-    a: "The NFC chip can be reprogrammed. Message us on WhatsApp and we'll help you do it.",
-  },
-  {
-    q: "How do I pay?",
-    a: "Pay cash when your order arrives, or send an advance payment by JazzCash or UBL bank transfer.",
-  },
-];
 
 export const PRODUCTS: Product[] = [
   {
@@ -102,12 +63,11 @@ export const PRODUCTS: Product[] = [
       ["Material", "Acrylic"],
       ["Works by", "NFC tap and printed QR code"],
     ],
-    faqs: REVIEW_FAQS,
     setup: "google",
     showResults: true,
-    metaTitle: "Google Review NFC Card in Pakistan",
+    metaTitle: "Google Review Card in Pakistan, NFC and QR",
     metaDescription:
-      "Customers tap or scan the card and your Google review page opens. Set up before dispatch. From Rs. 2,000 with Cash on Delivery across Pakistan.",
+      "Acrylic Google review card with NFC and QR code, set up for your business before it ships. From Rs. 2,000 with Cash on Delivery across Pakistan.",
   },
   {
     id: "custom",
@@ -129,15 +89,11 @@ export const PRODUCTS: Product[] = [
       ["Material", "Acrylic"],
       ["Works by", "NFC tap and printed QR code"],
     ],
-    faqs: [
-      { q: "How do I send my logo?", a: "Place your order first, then send your logo and colours to us on WhatsApp with your order number." },
-      ...REVIEW_FAQS,
-    ],
     setup: "google",
     showResults: true,
-    metaTitle: "Custom Google Review NFC Cards",
+    metaTitle: "Custom Google Review Card With Your Logo",
     metaDescription:
-      "Google review cards designed with your logo and colours. Tap or scan to open your review page. From Rs. 2,500 with Cash on Delivery across Pakistan.",
+      "Google review card in your own logo and colours, with NFC and QR code. From Rs. 2,500 with Cash on Delivery across Pakistan.",
   },
   {
     id: "linkedin",
@@ -155,7 +111,6 @@ export const PRODUCTS: Product[] = [
       ["Material", "PVC"],
       ["Works by", "NFC tap and printed QR code"],
     ],
-    faqs: PROFILE_FAQS("LinkedIn"),
     setup: "linkedin",
     showResults: false,
     lowStock: true,
@@ -179,7 +134,6 @@ export const PRODUCTS: Product[] = [
       ["Material", "PVC"],
       ["Works by", "NFC tap and printed QR code"],
     ],
-    faqs: PROFILE_FAQS("Instagram"),
     setup: "instagram",
     showResults: false,
     lowStock: true,

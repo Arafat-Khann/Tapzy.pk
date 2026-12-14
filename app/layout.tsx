@@ -8,9 +8,8 @@ const font = DM_Sans({ subsets: ["latin"], axes: ["opsz"], variable: "--font", d
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: "Google Review NFC Cards in Pakistan | Tapzypk", template: "%s | Tapzypk" },
-  description:
-    "NFC and QR cards that open your Google reviews, LinkedIn or Instagram with one tap. Set up before dispatch, with Cash on Delivery across Pakistan.",
+  title: { default: SITE.name, template: `%s | ${SITE.name}` },
+  description: SITE.description,
   openGraph: { siteName: SITE.name, type: "website", locale: "en_PK" },
   twitter: { card: "summary_large_image" },
 };

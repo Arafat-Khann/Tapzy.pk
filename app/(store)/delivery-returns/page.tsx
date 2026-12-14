@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, rs } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
 import { REPLACEMENT_DAYS, SITE, whatsappLink } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Delivery and returns",
+export const metadata = pageMetadata({
+  title: "Delivery and Returns in Pakistan",
   description: `Delivery charges, payment options and ${REPLACEMENT_DAYS}-day free replacement if your Tapzypk card arrives damaged or doesn't work.`,
-  alternates: { canonical: "/delivery-returns/" },
-};
+  path: "/delivery-returns/",
+});
 
 export default function DeliveryReturnsPage() {
   return (

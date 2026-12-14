@@ -1,27 +1,29 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/Faq";
+import { GuideLinks } from "@/components/GuideLinks";
 import { HowItWorks } from "@/components/HowItWorks";
 import { SignalArcs } from "@/components/icons";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { Results } from "@/components/Results";
 import { getProduct, PRODUCTS, rs } from "@/lib/catalog";
+import { STORE_FAQS } from "@/lib/faqs";
+import { GUIDE_IDS } from "@/lib/guides";
+import { pageMetadata, STORE_DATA, STORE_ID } from "@/lib/seo";
 import { SITE, whatsappLink } from "@/lib/site";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = pageMetadata({
+  title: "NFC Cards in Pakistan for Google Reviews and Social",
+  description:
+    "Buy NFC and QR cards that open your Google review page, LinkedIn or Instagram with one tap. Set up before they ship, with Cash on Delivery across Pakistan.",
+  path: "/",
+});
 
 const structuredData = {
-  "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "Organization",
-      name: SITE.name,
-      url: `${SITE.url}/`,
-      logo: `${SITE.url}/brand/mark.png`,
-      contactPoint: { "@type": "ContactPoint", contactType: "customer support", telephone: `+${SITE.whatsapp}` },
-    },
-    { "@type": "WebSite", name: SITE.name, url: `${SITE.url}/` },
+    STORE_DATA,
+    { "@type": "WebSite", name: SITE.name, alternateName: "tapzypk.me", url: `${SITE.url}/`, inLanguage: "en", publisher: { "@id": STORE_ID } },
   ],
 };
 
@@ -81,8 +83,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Faq items={review.faqs} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <Faq items={STORE_FAQS} />
+      <GuideLinks ids={GUIDE_IDS} title="Guides for your business" />
+      <JsonLd data={structuredData} />
     </>
   );
 }
