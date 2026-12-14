@@ -2,6 +2,9 @@ export const SITE = {
   name: "Tapzypk",
   url: "https://www.tapzypk.me",
   description: "Tapzypk sells NFC and QR cards in Pakistan that open a business's Google review page, or a LinkedIn or Instagram profile, with one tap.",
+  city: "Islamabad",
+  /** Change this when the Instagram username changes, because the old link stops working. */
+  instagram: "https://www.instagram.com/tapzy.pk/",
   whatsapp: "923375392443",
   whatsappDisplay: "+92 337 5392443",
 };

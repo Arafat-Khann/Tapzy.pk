@@ -7,7 +7,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <Link href={product.path} className="card">
       <span className="card__media">
-        <Image src={product.images.find((image) => image.src.endsWith(`${product.id}-card.jpg`))?.src ?? product.images[0].src} alt="" fill sizes="(max-width: 760px) 46vw, 270px" />
+        <Image src={product.images[0].src} alt="" fill sizes="(max-width: 760px) 46vw, 270px" />
         {product.lowStock && <span className="tag">Low stock</span>}
       </span>
       <span className="card__name">{product.name}</span>

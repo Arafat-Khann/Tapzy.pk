@@ -5,6 +5,9 @@
 export const DELIVERY_FEE = 300;
 /** Orders of this amount or more are delivered free. */
 export const FREE_DELIVERY_FROM = 5000;
+/** Working days. */
+export const DELIVERY_DAYS = { min: 3, max: 5 };
+export const DELIVERY_TIME = `${DELIVERY_DAYS.min} to ${DELIVERY_DAYS.max} working days`;
 export const MAX_QTY = 20;
 
 export type Pack = {
@@ -53,13 +56,17 @@ export const PRODUCTS: Product[] = [
       { sku: "review-3", label: "3 cards", cards: 3, price: 5000, was: 9000, tag: "Best value" },
     ],
     images: [
-      { src: "/images/review-card-tap.jpg", alt: "A phone held to the Google review card with the review page open on its screen" },
-      { src: "/images/review-card.jpg", alt: "Tapzypk Google review card with NFC tap area and QR code" },
+      { src: "/images/google-review-card.jpg", alt: "Tapzypk Google review card with an NFC tap area and a QR code" },
       { src: "/images/review-card-real.jpg", alt: "Photo of the finished acrylic Google review card" },
     ],
-    points: ["Set up for your business before it ships", "Works with iPhone and Android", "No app, no battery, no monthly fee"],
+    points: [
+      "4.9 × 4.9 inches, over 3 times the size of a bank card",
+      "Set up for your business before it ships",
+      "Works with iPhone and Android",
+      "No app, no battery, no monthly fee",
+    ],
     specs: [
-      ["Size", "10 × 10 cm, 0.3 cm thick"],
+      ["Size", "4.9 × 4.9 inches (12.4 × 12.4 cm), 0.3 cm thick"],
       ["Material", "Acrylic"],
       ["Works by", "NFC tap and printed QR code"],
     ],
@@ -67,7 +74,7 @@ export const PRODUCTS: Product[] = [
     showResults: true,
     metaTitle: "Google Review Card in Pakistan, NFC and QR",
     metaDescription:
-      "Acrylic Google review card with NFC and QR code, set up for your business before it ships. From Rs. 2,000 with Cash on Delivery across Pakistan.",
+      "Large 4.9 × 4.9 inch acrylic Google review card with NFC and QR code, set up before it ships. From Rs. 2,000 with Cash on Delivery across Pakistan.",
   },
   {
     id: "custom",
@@ -83,9 +90,14 @@ export const PRODUCTS: Product[] = [
       { sku: "custom-3", label: "3 cards", cards: 3, price: 6500, was: 10000, tag: "Best value" },
     ],
     images: [{ src: "/images/custom-card.jpg", alt: "Google review card designed in green with a restaurant's own name" }],
-    points: ["Designed with your logo, name and colours", "Set up for your business before it ships", "Works with iPhone and Android"],
+    points: [
+      "Designed with your logo, name and colours",
+      "4.9 × 4.9 inches, over 3 times the size of a bank card",
+      "Set up for your business before it ships",
+      "Works with iPhone and Android",
+    ],
     specs: [
-      ["Size", "10 × 10 cm, 0.3 cm thick"],
+      ["Size", "4.9 × 4.9 inches (12.4 × 12.4 cm), 0.3 cm thick"],
       ["Material", "Acrylic"],
       ["Works by", "NFC tap and printed QR code"],
     ],

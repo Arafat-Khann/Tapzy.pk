@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getProduct, rs } from "@/lib/catalog";
 import { GUIDE_IDS, GUIDES, type GuideId } from "@/lib/guides";
-import { pageMetadata, STORE_ID } from "@/lib/seo";
+import { pageMetadata, REVIEW_PHOTO, STORE_ID } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { GuideLinks } from "./GuideLinks";
 import { JsonLd } from "./JsonLd";
@@ -32,7 +32,7 @@ export function GuidePage({ id, children }: { id: GuideId; children: React.React
         <aside className="guide__offer">
           <h2>The {SITE.name} review card</h2>
           <p>
-            An acrylic card for your counter with NFC and a QR code, set up for your business before it ships. From {rs(review.packs[0].price)}, with Cash on
+            A 4.9 × 4.9 inch acrylic card for your counter with NFC and a QR code, set up for your business before it ships. From {rs(review.packs[0].price)}, with Cash on
             Delivery.
           </p>
           <Link href={review.path} className="button">
@@ -51,7 +51,7 @@ export function GuidePage({ id, children }: { id: GuideId; children: React.React
               "@type": "Article",
               headline: guide.title,
               description: guide.description,
-              image: `${SITE.url}/images/review-card-tap.jpg`,
+              image: SITE.url + REVIEW_PHOTO.src,
               datePublished: guide.published,
               dateModified: guide.updated,
               author: publisher,

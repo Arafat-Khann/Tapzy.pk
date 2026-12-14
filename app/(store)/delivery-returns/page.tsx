@@ -1,10 +1,10 @@
-import { DELIVERY_FEE, FREE_DELIVERY_FROM, rs } from "@/lib/catalog";
+import { DELIVERY_FEE, DELIVERY_TIME, FREE_DELIVERY_FROM, rs } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
 import { REPLACEMENT_DAYS, SITE, whatsappLink } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Delivery and Returns in Pakistan",
-  description: `Delivery charges, payment options and ${REPLACEMENT_DAYS}-day free replacement if your Tapzypk card arrives damaged or doesn't work.`,
+  description: `Delivery in ${DELIVERY_TIME}, delivery charges, payment options and ${REPLACEMENT_DAYS}-day free replacement if your Tapzypk card arrives damaged or doesn't work.`,
   path: "/delivery-returns/",
 });
 
@@ -14,7 +14,7 @@ export default function DeliveryReturnsPage() {
       <h1>Delivery and returns</h1>
       <h2>Delivery</h2>
       <p>
-        We deliver across Pakistan for a flat {rs(DELIVERY_FEE)}. Orders of {rs(FREE_DELIVERY_FROM)} or more are delivered free. The charge is always shown
+        We deliver from {SITE.city} to all of Pakistan in {DELIVERY_TIME}, for a flat {rs(DELIVERY_FEE)}. Orders of {rs(FREE_DELIVERY_FROM)} or more are delivered free. The charge is always shown
         before you place your order.
       </p>
       <p>Each card is set up for you before it ships, so we may contact you for your Google, LinkedIn or Instagram details first.</p>

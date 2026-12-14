@@ -47,7 +47,7 @@ export default function Page() {
       <h2>Why some cards cost less</h2>
       <p>
         Many cards sold in Pakistan are thin plastic (PVC), the size of a bank card. They cost less, and they suit a wallet or a waiter&apos;s pocket. Ours
-        is a 10 × 10 cm acrylic card, 0.3 cm thick, made to sit on a counter where customers can see it and read what to do.
+        is a 4.9 × 4.9 inch acrylic card, over 3 times the size of a bank card, so customers can see it on the counter and read what to do.
       </p>
       <p>Choose by where you&apos;ll use it: plastic if staff carry it around, acrylic if it stays on the counter.</p>
 

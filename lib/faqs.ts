@@ -1,4 +1,4 @@
-import { DELIVERY_FEE, deliveryFor, FREE_DELIVERY_FROM, getProduct, rs, type Product, type ProductId } from "./catalog";
+import { DELIVERY_FEE, DELIVERY_TIME, deliveryFor, FREE_DELIVERY_FROM, getProduct, rs, type Product, type ProductId } from "./catalog";
 import { REPLACEMENT_DAYS, SITE } from "./site";
 
 export type FaqItem = { q: string; a: string };
@@ -14,6 +14,10 @@ const PAYMENT: FaqItem = {
 const PHONES: FaqItem = {
   q: "Which phones does it work with?",
   a: "iPhone XS, XR and newer, and Android phones with NFC switched on, open the page with a tap. On any other phone, scan the printed QR code with the camera. It opens the same page.",
+};
+const DELIVERY: FaqItem = {
+  q: "How long does delivery take?",
+  a: `Delivery takes ${DELIVERY_TIME}, anywhere in Pakistan. We ship from ${SITE.city}.`,
 };
 const MONTHLY_FEE: FaqItem = { q: "Is there a monthly fee?", a: "No. You pay once for the card. There's no app, subscription or battery." };
 const CHANGE_LINK = (what: string): FaqItem => ({
@@ -33,7 +37,7 @@ const GOOGLE_RULES: FaqItem = {
 export const STORE_FAQS: FaqItem[] = [
   {
     q: "What is a Google review card?",
-    a: "It's an acrylic card for your counter with an NFC chip and a printed QR code. When a customer taps it with their phone or scans the code, your Google review page opens, so they can leave a review without searching for your business.",
+    a: "It's a card for your counter with an NFC chip and a printed QR code. Ours is acrylic and measures 4.9 × 4.9 inches. When a customer taps it with their phone or scans the code, your Google review page opens, so they can leave a review without searching for your business.",
   },
   {
     q: "How much does a Google review card cost in Pakistan?",
@@ -45,6 +49,7 @@ export const STORE_FAQS: FaqItem[] = [
   },
   GOOGLE_RULES,
   PHONES,
+  DELIVERY,
   PAYMENT,
 ];
 
@@ -53,6 +58,7 @@ const reviewFaqs = (id: "review" | "custom"): FaqItem[] => [
     q: "How much is it with delivery?",
     a: `You can buy ${packPrices(getProduct(id))}. ${deliveryRule} So one card comes to ${rs(getProduct(id).packs[0].price + deliveryFor(getProduct(id).packs[0].price))} in total.`,
   },
+  DELIVERY,
   {
     q: "Where do I get my Google review link?",
     a: "You don't need it to order. Send us your business name on WhatsApp and we'll find the link and set up your card before it ships.",
@@ -69,6 +75,7 @@ const profileFaqs = (id: "linkedin" | "instagram", network: string): FaqItem[] =
   const { price } = getProduct(id).packs[0];
   return [
     { q: "How much is it with delivery?", a: `The card is ${rs(price)}. ${deliveryRule} So one card comes to ${rs(price + deliveryFor(price))} in total.` },
+    DELIVERY,
     { q: "Does the other person need an app?", a: `No. They tap the card with their phone or scan the QR code, and your ${network} profile opens.` },
     PHONES,
     MONTHLY_FEE,

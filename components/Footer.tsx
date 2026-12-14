@@ -9,9 +9,14 @@ export function Footer() {
       <div className="wrap footer__grid">
         <div className="footer__about">
           <Image src="/brand/logo.webp" alt={SITE.name} width={142} height={38} unoptimized />
-          <p>NFC and QR cards, designed and set up in Pakistan for shops, restaurants and professionals.</p>
+          <p>
+            NFC and QR cards, designed and set up in {SITE.city} for shops, restaurants and professionals across Pakistan.
+          </p>
           <a className="link" href={whatsappLink(`Assalam o Alaikum ${SITE.name}, I have a question.`)} target="_blank" rel="noopener noreferrer">
             WhatsApp {SITE.whatsappDisplay}
+          </a>
+          <a className="link" href={SITE.instagram} target="_blank" rel="noopener noreferrer">
+            Instagram
           </a>
         </div>
         <nav aria-label="Cards">

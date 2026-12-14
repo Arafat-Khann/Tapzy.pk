@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { DELIVERY_FEE, deliveryFor, FREE_DELIVERY_FROM, getProduct, PRODUCTS, rs, type ProductId } from "@/lib/catalog";
+import { DELIVERY_FEE, DELIVERY_TIME, deliveryFor, FREE_DELIVERY_FROM, getProduct, PRODUCTS, rs, type ProductId } from "@/lib/catalog";
 import { PRODUCT_FAQS } from "@/lib/faqs";
-import { pageMetadata, STORE_ID } from "@/lib/seo";
+import { pageMetadata, STORE_ID, TRANSIT_DAYS } from "@/lib/seo";
 import { REPLACEMENT_DAYS, SITE } from "@/lib/site";
 import { BuyBox } from "./BuyBox";
 import { Faq } from "./Faq";
@@ -48,6 +48,7 @@ export function ProductPage({ id }: { id: ProductId }) {
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", value: deliveryFor(pack.price), currency: "PKR" },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" },
+        deliveryTime: { "@type": "ShippingDeliveryTime", transitTime: TRANSIT_DAYS },
       },
     })),
   };
@@ -72,7 +73,7 @@ export function ProductPage({ id }: { id: ProductId }) {
           )}
           <BuyBox id={product.id} name={product.name} packs={product.packs} />
           <ul className="checks">
-            {[...product.points, "Cash on Delivery across Pakistan", `${REPLACEMENT_DAYS}-day free replacement if it arrives damaged or doesn't work`].map((point) => (
+            {[...product.points, "Cash on Delivery across Pakistan", `Delivered in ${DELIVERY_TIME}`, `${REPLACEMENT_DAYS}-day free replacement if it arrives damaged or doesn't work`].map((point) => (
               <li key={point}>
                 <CheckIcon /> {point}
               </li>
@@ -87,7 +88,7 @@ export function ProductPage({ id }: { id: ProductId }) {
       <section className="section wrap details" aria-labelledby="details-title">
         <h2 id="details-title">The details</h2>
         <dl>
-          {[...product.specs, ["Delivery", `${rs(DELIVERY_FEE)} flat, free from ${rs(FREE_DELIVERY_FROM)}`]].map(([term, value]) => (
+          {[...product.specs, ["Delivery", `${DELIVERY_TIME}. ${rs(DELIVERY_FEE)} flat, free from ${rs(FREE_DELIVERY_FROM)}`]].map(([term, value]) => (
             <div key={term}>
               <dt>{term}</dt>
               <dd>{value}</dd>

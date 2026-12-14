@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { SignalArcs } from "@/components/icons";
 import { PurchaseEvent } from "@/components/PurchaseEvent";
-import { rs } from "@/lib/catalog";
+import { DELIVERY_TIME, rs } from "@/lib/catalog";
 import { getOrderByToken, type Order } from "@/lib/orders";
 import { ADVANCE_PAYMENT, SITE, whatsappLink } from "@/lib/site";
 
@@ -94,7 +94,7 @@ export default async function OrderReceivedPage() {
           </div>
         </dl>
         <p>
-          Delivering to {order.complete_address}, {order.city}
+          Delivering to {order.complete_address}, {order.city}. Delivery takes {DELIVERY_TIME}.
         </p>
       </section>
       <Link href="/" className="link">

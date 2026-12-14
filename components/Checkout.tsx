@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { clearCart, setQty, useCart, useReady } from "@/lib/cart";
-import { findSku, FREE_DELIVERY_FROM, MAX_QTY, quote, rs, type CartLine, type SetupKey } from "@/lib/catalog";
+import { DELIVERY_TIME, findSku, FREE_DELIVERY_FROM, MAX_QTY, quote, rs, type CartLine, type SetupKey } from "@/lib/catalog";
 import { parseOrder, type FieldErrors, type PaymentMethod } from "@/lib/order-input";
 import { track } from "@/lib/pixel";
 import { ADVANCE_PAYMENT, SITE, whatsappLink } from "@/lib/site";
@@ -200,6 +200,7 @@ function CheckoutForm({ lines, onPlaced }: { lines: CartLine[]; onPlaced: () => 
             <dd>{rs(total)}</dd>
           </div>
         </dl>
+        <p className="summary__hint">Delivery takes {DELIVERY_TIME}.</p>
         {delivery > 0 && <p className="summary__hint">Add {rs(FREE_DELIVERY_FROM - subtotal)} more for free delivery.</p>}
         {errorFor("cart")}
       </section>
