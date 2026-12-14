@@ -1,8 +1,8 @@
 export const SITE = {
   name: "Tapzypk",
   url: "https://www.tapzypk.me",
-  whatsapp: "923375392447",
-  whatsappDisplay: "+92 337 5392447",
+  whatsapp: "923375392443",
+  whatsappDisplay: "+92 337 5392443",
 };
 
 /** Days after delivery in which a damaged or faulty card is replaced free. */
