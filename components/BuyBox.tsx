@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { addToCart, ensureInCart } from "@/lib/cart";
-import { deliveryFor, rs, type Pack, type ProductId } from "@/lib/catalog";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { addToCart, ensureInCart, useCart } from "@/lib/cart";
+import { deliveryFor, getProduct, packPath, quote, rs, type Pack, type ProductId } from "@/lib/catalog";
 import { track } from "@/lib/pixel";
+import { useOpenCart } from "./CartDrawer";
+import { usePackFocus } from "./PackFocus";
 
 const pixelData = (pack: Pack, name: string) => ({
   content_ids: [pack.sku],
@@ -15,34 +16,60 @@ const pixelData = (pack: Pack, name: string) => ({
   currency: "PKR",
 });
 
-export function BuyBox({ id, name, packs }: { id: ProductId; name: string; packs: Pack[] }) {
+export function BuyBox({ id, selectedSku }: { id: ProductId; selectedSku: string }) {
   const router = useRouter();
-  const [sku, setSku] = useState(packs[0].sku);
-  const [added, setAdded] = useState(false);
-  const [buttonVisible, setButtonVisible] = useState(true);
+  const product = getProduct(id);
+  const { name, packs } = product;
+  const [switching, startTransition] = useTransition();
+  const [sku, setSku] = useOptimistic(selectedSku);
+  const openCart = useOpenCart();
+  const [pastButton, setPastButton] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const group = useRef<HTMLFieldSetElement>(null);
+  const pendingPackFocus = usePackFocus();
   const pack = packs.find((item) => item.sku === sku) ?? packs[0];
-  const delivery = deliveryFor(pack.price);
+  const cart = useCart();
+  const included = cart.some(line => line.sku === sku);
+  const checkout = quote(included ? cart : [...cart, { sku, qty: 1 }]);
 
-  useEffect(() => track("ViewContent", pixelData(packs[0], name)), [packs, name]);
+  useEffect(() => {
+    if (pendingPackFocus?.take() === selectedSku && document.activeElement === document.body) {
+      group.current?.querySelector<HTMLInputElement>("input:checked")?.focus({ preventScroll: true });
+    }
+    const selected = packs.find(item => item.sku === selectedSku);
+    if (selected) track("ViewContent", pixelData(selected, name));
+  }, [packs, name, selectedSku, pendingPackFocus]);
+
+  function selectPack(item: Pack) {
+    pendingPackFocus?.remember(item.sku);
+    startTransition(() => {
+      setSku(item.sku);
+      const url = new URL(window.location.href);
+      url.pathname = packPath(product, item);
+      url.searchParams.delete("id");
+      router.replace(url.pathname + url.search + url.hash, { scroll: false });
+    });
+  }
 
   // On phones, the order bar appears once the main button has scrolled away.
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setButtonVisible(entry.isIntersecting));
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastButton(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
     if (button.current) observer.observe(button.current);
     return () => observer.disconnect();
   }, []);
 
   function order() {
-    ensureInCart(sku);
-    track("AddToCart", pixelData(pack, name));
+    if (ensureInCart(sku)) track("AddToCart", pixelData(pack, name));
     router.push("/checkout/");
   }
 
   return (
     <div className="buy">
       {packs.length > 1 ? (
-        <fieldset className="packs">
+        <fieldset className="packs" ref={group}>
           <legend>How many do you need?</legend>
           {packs.map((item) => (
             <label key={item.sku} className="pack">
@@ -51,10 +78,7 @@ export function BuyBox({ id, name, packs }: { id: ProductId; name: string; packs
                 name={`pack-${id}`}
                 value={item.sku}
                 checked={item.sku === sku}
-                onChange={() => {
-                  setSku(item.sku);
-                  setAdded(false);
-                }}
+                onChange={() => selectPack(item)}
               />
               <span className="pack__label">
                 <strong>{item.label}</strong>
@@ -73,38 +97,35 @@ export function BuyBox({ id, name, packs }: { id: ProductId; name: string; packs
         </p>
       )}
 
-      <button ref={button} type="button" className="button button--wide" onClick={order}>
+      <button ref={button} type="button" className="button button--wide" disabled={switching} onClick={order}>
         Order now, pay on delivery
       </button>
       <button
         type="button"
         className="button button--quiet button--wide"
+        disabled={switching}
         onClick={() => {
-          addToCart(sku);
-          track("AddToCart", pixelData(pack, name));
-          setAdded(true);
+          if (addToCart(sku)) track("AddToCart", pixelData(pack, name));
+          openCart();
         }}
       >
         Add to cart
       </button>
       <p className="buy__status" role="status">
-        {added ? (
-          <>
-            Added to your cart. <Link href="/checkout/">Go to checkout</Link>
-          </>
-        ) : delivery ? (
-          `${rs(pack.price)} + ${rs(delivery)} delivery = ${rs(pack.price + delivery)}`
+        {cart.length > 0 && (included ? "Already in cart. " : "With your cart, ")}
+        {checkout.delivery ? (
+          `${rs(checkout.subtotal)} + ${rs(checkout.delivery)} delivery = ${rs(checkout.total)}`
         ) : (
-          `${rs(pack.price)} with free delivery`
+          `${rs(checkout.total)} with free delivery`
         )}
       </p>
 
-      <div className={buttonVisible ? "buy-bar" : "buy-bar buy-bar--show"} inert={buttonVisible}>
+      <div className={pastButton ? "buy-bar buy-bar--show" : "buy-bar"} inert={!pastButton}>
         <span>
           <strong>{rs(pack.price)}</strong>
           {packs.length > 1 ? pack.label : name}
         </span>
-        <button type="button" className="button" onClick={order}>
+        <button type="button" className="button" disabled={switching} onClick={order}>
           Order now
         </button>
       </div>

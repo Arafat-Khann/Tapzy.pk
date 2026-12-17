@@ -1,23 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { signInAction, updateOrderAction } from "@/app/admin/actions";
-
-const ORDER_LABELS = {
-  pending: "New",
-  confirmed: "Confirmed",
-  processing: "Being made",
-  shipped: "Shipped",
-  completed: "Delivered",
-  cancelled: "Cancelled",
-} as const;
-
-const PAYMENT_LABELS = {
-  pending: "Not paid yet",
-  pending_verification: "Check payment",
-  paid: "Paid",
-  failed: "Payment failed",
-} as const;
+import { useActionState, useState } from "react";
+import { signInAction } from "@/app/admin/actions";
+import { ORDER_LABELS, PAYMENT_LABELS, type AdminOrder } from "@/lib/admin-orders";
 
 export function SignInForm() {
   const [error, action, busy] = useActionState(signInAction, null);
@@ -39,36 +24,40 @@ export function SignInForm() {
   );
 }
 
-export function OrderStatusForm({ id, order, payment }: { id: string; order: keyof typeof ORDER_LABELS; payment: keyof typeof PAYMENT_LABELS }) {
-  const [message, action, busy] = useActionState(updateOrderAction, null);
+export function OrderStatusForm({ order, save, busy }: {
+  order: AdminOrder;
+  save: (data: FormData) => void;
+  busy: boolean;
+}) {
+  const [status, setStatus] = useState(order.order_status);
+  const [payment, setPayment] = useState(order.payment_status);
+  const dirty = status !== order.order_status || payment !== order.payment_status;
+
   return (
-    // Keyed on the saved values so the menus always show what is in the database.
-    <form action={action} className="admin__status" key={`${order}-${payment}`}>
-      <input type="hidden" name="id" value={id} />
+    <form className="admin__status" onSubmit={event => {
+      event.preventDefault();
+      if (busy || !dirty) return;
+      if (status === "cancelled" && order.order_status !== status &&
+        !window.confirm(`Cancel order ${order.order_number}? This also updates the customer receipt.`)) return;
+      save(new FormData(event.currentTarget));
+    }}>
+      <input type="hidden" name="id" value={order.id} />
+      <input type="hidden" name="updated_at" value={order.updated_at} />
       <label>
-        Order
-        <select name="order_status" defaultValue={order}>
-          {Object.entries(ORDER_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
+        Order status
+        <select name="order_status" value={status} disabled={busy}
+          onChange={event => setStatus(event.target.value as typeof status)}>
+          {Object.entries(ORDER_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
       <label>
-        Payment
-        <select name="payment_status" defaultValue={payment}>
-          {Object.entries(PAYMENT_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
+        Payment status
+        <select name="payment_status" value={payment} disabled={busy}
+          onChange={event => setPayment(event.target.value as typeof payment)}>
+          {Object.entries(PAYMENT_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      <button className="button button--small" disabled={busy}>
-        {busy ? "Saving…" : "Save"}
-      </button>
-      <span role="status">{!busy && message}</span>
+      <button className="button button--small" disabled={!dirty || busy}>Save changes</button>
     </form>
   );
 }

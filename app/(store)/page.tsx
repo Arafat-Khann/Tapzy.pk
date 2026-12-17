@@ -50,7 +50,8 @@ export default function HomePage() {
           </ul>
         </div>
         <div className="frame hero__frame">
-          <Image src={review.images[0].src} alt={review.images[0].alt} fill preload sizes="(max-width: 900px) 88vw, 520px" />
+          <Image src={review.images[0].src} alt={review.images[0].alt} fill preload
+            sizes="(max-width: 680px) calc(87vw - 40px), (max-width: 899px) calc(100vw - 128px), (max-width: 1080px) 440px, 448px" />
           <SignalArcs className="frame__arcs" />
         </div>
       </section>

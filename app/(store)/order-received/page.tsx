@@ -4,19 +4,21 @@ import Link from "next/link";
 import { SignalArcs } from "@/components/icons";
 import { PurchaseEvent } from "@/components/PurchaseEvent";
 import { DELIVERY_TIME, rs } from "@/lib/catalog";
-import { getOrderByToken, type Order } from "@/lib/orders";
+import { confirmation } from "@/lib/confirmation";
+import { getOrderByToken, type Receipt } from "@/lib/orders";
 import { ADVANCE_PAYMENT, SITE, whatsappLink } from "@/lib/site";
+import { OrderOffer } from "./OrderOffer";
 
 export const metadata: Metadata = { title: "Order received", robots: { index: false } };
 
 export default async function OrderReceivedPage() {
   const token = (await cookies()).get("tapzypk_order")?.value;
-  let order: Order | null = null;
+  let order: Receipt | null = null;
   if (token) {
     try {
       order = await getOrderByToken(token);
-    } catch (error) {
-      console.error("Order confirmation could not be loaded", error);
+    } catch {
+      console.error("Order confirmation could not be loaded");
     }
   }
 
@@ -32,46 +34,51 @@ export default async function OrderReceivedPage() {
     );
   }
 
-  const advance = order.payment_method === "bank_transfer";
-  const needsSetup = Object.keys(order.setup ?? {}).length === 0;
-  const isCustom = order.items?.some((item) => item.sku.startsWith("custom-"));
-  const toSend = [isCustom && "your logo and colours", needsSetup && "your business name or profile link", advance && "your payment screenshot"].filter(Boolean);
+  const { headline, payment, showTransfer, checkPayment, showDelivery, toSend } = confirmation(order);
+  const contact = whatsappLink(`Assalam o Alaikum ${SITE.name}, my order number is ${order.order_number}.`);
 
   return (
-    <div className="wrap received">
-      <SignalArcs className="received__arcs" />
-      <h1>Thank you, {order.customer_name.split(/\s+/)[0]}. We have your order.</h1>
-      <p className="lead">
-        Your order number is <strong>{order.order_number}</strong>. We&apos;ll contact you on {order.phone} to confirm it.
-      </p>
+    <div className="wrap received receipt">
+      <div className="receipt__details">
+        <SignalArcs className="received__arcs" />
+        <h1>{order.order_status === "pending" && `Thank you, ${order.customer_name.split(/\s+/)[0]}. `}{headline}</h1>
+        <p className="lead">
+          Your order number is <strong>{order.order_number}</strong>.
+          {order.order_status === "pending" && ` We’ll contact you on ${order.phone} to confirm it.`}
+        </p>
 
-      {advance && (
-        <section className="received__box" aria-labelledby="pay-title">
-          <h2 id="pay-title">Send {rs(order.total_amount)} to either account</h2>
-          <dl>
-            {ADVANCE_PAYMENT.map((account) => (
-              <div key={account.method}>
-                <dt>{account.method}</dt>
-                <dd>
-                  <strong>{account.number}</strong> {account.holder}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+        {order.email && order.order_status === "pending" && <p>Check your inbox for your order confirmation.</p>}
+        {order.offer_status && (
+          <OrderOffer key={order.order_number} orderNumber={order.order_number} status={order.offer_status} />
+        )}
+        {showTransfer && (
+          <section className="received__box" aria-labelledby="pay-title">
+            <h2 id="pay-title">Advance payment of {rs(order.total_amount)}</h2>
+            <p>If you haven’t paid yet, send the total to either account below. If you’ve already paid, please don’t pay again.</p>
+            <dl>
+              {ADVANCE_PAYMENT.map((account) => (
+                <div key={account.method}>
+                  <dt>{account.method}</dt>
+                  <dd>
+                    <strong>{account.number}</strong> {account.holder}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
 
-      {toSend.length > 0 && (
-        <section className="received__box" aria-labelledby="next-title">
-          <h2 id="next-title">Next step</h2>
-          <p>
-            Send us {new Intl.ListFormat("en-GB").format(toSend as string[])} on WhatsApp so we can start on your card.
-          </p>
-          <a className="button" href={whatsappLink(`Assalam o Alaikum ${SITE.name}, my order number is ${order.order_number}.`)} target="_blank" rel="noopener noreferrer">
-            Send on WhatsApp
-          </a>
-        </section>
-      )}
+        {(toSend.length > 0 || checkPayment) && (
+          <section className="received__box" aria-labelledby="next-title">
+            <h2 id="next-title">Next step</h2>
+            {checkPayment && <p>We couldn’t verify your payment. Contact us before trying again.</p>}
+            {toSend.length > 0 && <p>Send us {new Intl.ListFormat("en-GB").format(toSend)} on WhatsApp if you haven’t already.</p>}
+            <a className="button" href={contact} target="_blank" rel="noopener noreferrer">
+              Send on WhatsApp
+            </a>
+          </section>
+        )}
+      </div>
 
       <section className="received__box" aria-labelledby="order-title">
         <h2 id="order-title">Your order</h2>
@@ -88,19 +95,28 @@ export default async function OrderReceivedPage() {
             <dt>Delivery</dt>
             <dd>{order.delivery_fee ? rs(order.delivery_fee) : "Free"}</dd>
           </div>
+          {order.discount_amount > 0 && (
+            <div className="coupon-saving"><dt>Coupon (15% off)</dt><dd>−{rs(order.discount_amount)}</dd></div>
+          )}
+          <div>
+            <dt>Payment</dt>
+            <dd>{payment}</dd>
+          </div>
           <div className="summary__total">
-            <dt>{advance ? "Total" : "Pay on delivery"}</dt>
+            <dt>Total</dt>
             <dd>{rs(order.total_amount)}</dd>
           </div>
         </dl>
-        <p>
+        {showDelivery && <p>
           Delivering to {order.complete_address}, {order.city}. Delivery takes {DELIVERY_TIME}.
-        </p>
+        </p>}
       </section>
       <Link href="/" className="link">
         Back to the shop
       </Link>
-      <PurchaseEvent orderNumber={order.order_number} total={order.total_amount} skus={order.items?.map((item) => item.sku) ?? []} />
+      {order.order_status !== "cancelled" && order.payment_status !== "failed" && (
+        <PurchaseEvent orderNumber={order.order_number} total={order.total_amount} skus={order.items?.map((item) => item.sku) ?? []} />
+      )}
     </div>
   );
 }

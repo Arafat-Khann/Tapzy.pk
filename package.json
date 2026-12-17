@@ -4,9 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "preview:local": "node tests/preview.mjs",
+    "check:store": "node tests/storefront.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test tests/orders.test.mjs tests/database.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -15,6 +18,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

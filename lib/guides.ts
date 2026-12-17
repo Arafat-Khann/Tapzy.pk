@@ -44,7 +44,7 @@ export const GUIDES = {
     description: "Google review card prices with delivery included, why some cards cost less than others, and six things to check before you buy from any seller.",
     answer: `At ${SITE.name}, an acrylic Google review card costs ${rs(oneCard.price)}, or ${rs(oneCard.price + DELIVERY_FEE)} with delivery anywhere in Pakistan. A card in your own logo and colours costs ${rs(getProduct("custom").packs[0].price)}. Delivery is free on orders of ${rs(FREE_DELIVERY_FROM)} or more.`,
     published: "2026-12-15",
-    updated: "2026-12-15",
+    updated: "2026-12-16",
   },
   nfcOrQr: {
     path: "/guides/nfc-or-qr-code-for-reviews/",

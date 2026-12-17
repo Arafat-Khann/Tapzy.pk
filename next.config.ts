@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 // Old product.html?id=... links that may still be shared or indexed.
 const oldProductLinks: Record<string, string> = {
   "google-review-stand": "/google-review-nfc-card/",
-  "google-review-duo": "/google-review-nfc-card/",
-  "google-review-trio": "/google-review-nfc-card/",
+  "google-review-duo": "/google-review-nfc-card/2-cards/",
+  "google-review-trio": "/google-review-nfc-card/3-cards/",
   "custom-review-stand": "/custom-nfc-cards/",
   "linkedin-card": "/products/linkedin-nfc-card/",
   "instagram-card": "/products/instagram-nfc-card/",
@@ -13,6 +13,10 @@ const oldProductLinks: Record<string, string> = {
 const nextConfig: NextConfig = {
   trailingSlash: true,
   poweredByHeader: false,
+  images: {
+    deviceSizes: [320, 384, 480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [32, 48, 64, 96, 128, 160, 192, 256],
+  },
   async redirects() {
     return [
       {
@@ -25,6 +29,13 @@ const nextConfig: NextConfig = {
         source: "/product.html",
         has: [{ type: "query" as const, key: "id", value: id }],
         destination,
+        permanent: true,
+      })),
+      // Previous permanent redirects left the pack ID on the single-card URL.
+      ...["google-review-duo", "google-review-trio"].map(id => ({
+        source: "/google-review-nfc-card/",
+        has: [{ type: "query" as const, key: "id", value: id }],
+        destination: oldProductLinks[id],
         permanent: true,
       })),
       { source: "/product.html", destination: "/", permanent: false },

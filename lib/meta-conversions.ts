@@ -54,8 +54,8 @@ export async function sendPurchase(order: Order, visitor: { ip?: string; userAge
         ...(testCode ? { test_event_code: testCode } : {}),
       }),
     });
-    if (!response.ok) console.error("Meta purchase event failed", response.status, await response.text());
-  } catch (error) {
-    console.error("Meta purchase event failed", error);
+    if (!response.ok) console.error("Meta purchase event failed", response.status);
+  } catch {
+    console.error("Meta purchase event failed");
   }
 }

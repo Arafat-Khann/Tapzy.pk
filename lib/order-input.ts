@@ -5,6 +5,8 @@ export type PaymentMethod = "cod" | "bank_transfer";
 export type OrderInput = {
   lines: CartLine[];
   name: string;
+  email: string;
+  coupon?: { code: string; proof: string };
   phone: string;
   city: string;
   address: string;
@@ -13,7 +15,18 @@ export type OrderInput = {
   notes: string;
 };
 
-export type FieldErrors = Partial<Record<"name" | "phone" | "city" | "address" | "payment" | "cart", string>>;
+export type FieldErrors = Partial<Record<"name" | "email" | "phone" | "city" | "address" | "payment" | "cart", string>>;
+
+export function normaliseEmail(value: unknown) {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  if (email.length > 254 || email.includes("..") || !/^[a-z0-9_'%+-][a-z0-9._'%+-]{0,63}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email)) return null;
+  const [local, domain] = email.split("@");
+  return local.endsWith(".") || domain.split(".").some(part => part.startsWith("-") || part.endsWith("-") || part.length > 63)
+    ? null : email;
+}
+
+export const couponPattern = /^TAPZY-[A-F0-9]{16}$/;
 
 const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
@@ -47,6 +60,17 @@ export function parseOrder(body: unknown): { order: OrderInput } | { errors: Fie
   const name = text(raw.name, 120);
   if (!name) errors.name = "Enter your name.";
 
+  const email = normaliseEmail(raw.email);
+  if (!email) errors.email = "Enter a valid email address for your order confirmation.";
+
+  let coupon: OrderInput["coupon"];
+  if (raw.coupon != null) {
+    const { code, proof } = raw.coupon as Record<string, unknown>;
+    if (typeof code !== "string" || !couponPattern.test(code) || typeof proof !== "string" ||
+      !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(proof)) errors.cart = "Verify your coupon again.";
+    else coupon = { code, proof };
+  }
+
   const phone = normalisePhone(text(raw.phone, 30));
   if (!phone) errors.phone = "Enter a mobile number like 0300 1234567.";
 
@@ -59,7 +83,7 @@ export function parseOrder(body: unknown): { order: OrderInput } | { errors: Fie
   const payment = raw.payment === "cod" || raw.payment === "bank_transfer" ? raw.payment : null;
   if (!payment) errors.payment = "Choose how you want to pay.";
 
-  if (!lines || !phone || !payment || Object.keys(errors).length > 0) return { errors };
+  if (!lines || !email || !phone || !payment || Object.keys(errors).length > 0) return { errors };
 
   const rawSetup = (raw.setup && typeof raw.setup === "object" ? raw.setup : {}) as Record<string, unknown>;
   const setup: OrderInput["setup"] = {};
@@ -68,5 +92,5 @@ export function parseOrder(body: unknown): { order: OrderInput } | { errors: Fie
     if (value) setup[key] = value;
   }
 
-  return { order: { lines, name, phone, city, address, payment, setup, notes: text(raw.notes, 500) } };
+  return { order: { lines, name, email, coupon, phone, city, address, payment, setup, notes: text(raw.notes, 500) } };
 }

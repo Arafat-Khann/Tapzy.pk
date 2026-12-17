@@ -12,6 +12,17 @@ let raw: string | null = null;
 let lines: CartLine[] = EMPTY;
 let memoryOnly = false;
 
+// Only keep recognised packs and quantities, even if saved by an older storefront.
+export function cartLines(value: unknown): CartLine[] {
+  if (!Array.isArray(value)) return EMPTY;
+  const quantities = new Map<string, number>();
+  for (const line of value) {
+    if (!findSku(line?.sku) || !Number.isInteger(line.qty) || line.qty < 1 || line.qty > MAX_QTY) continue;
+    quantities.set(line.sku, Math.min(MAX_QTY, (quantities.get(line.sku) ?? 0) + line.qty));
+  }
+  return Array.from(quantities, ([sku, qty]) => ({ sku, qty }));
+}
+
 function load(): CartLine[] {
   if (memoryOnly) return lines;
   let stored = raw;
@@ -21,10 +32,7 @@ function load(): CartLine[] {
   if (stored === raw) return lines;
   raw = stored;
   try {
-    const parsed: unknown = JSON.parse(stored ?? "[]");
-    lines = Array.isArray(parsed)
-      ? parsed.filter((line) => findSku(line?.sku) && Number.isInteger(line?.qty) && line.qty > 0 && line.qty <= MAX_QTY)
-      : EMPTY;
+    lines = cartLines(JSON.parse(stored ?? "[]"));
   } catch {
     lines = EMPTY;
   }
@@ -57,25 +65,33 @@ const noop = () => () => {};
 /** False while the server-rendered page is taking over, so an empty cart is never flashed. */
 export const useReady = () => useSyncExternalStore(noop, () => true, () => false);
 
-/** Sets the quantity of one pack. Zero removes it. */
-export function setQty(sku: string, qty: number) {
+/** Apply an edit to the latest stored quantity, including changes from another tab. */
+export function changeQty(sku: string, delta: number) {
+  if (!findSku(sku) || !Number.isInteger(delta)) return false;
   const current = load();
-  const value = Math.min(MAX_QTY, Math.max(0, qty));
-  if (value === 0) return save(current.filter((line) => line.sku !== sku));
-  save(
-    current.some((line) => line.sku === sku)
-      ? current.map((line) => (line.sku === sku ? { sku, qty: value } : line))
-      : [...current, { sku, qty: value }],
-  );
+  const previous = current.find(line => line.sku === sku)?.qty ?? 0;
+  const qty = previous + delta;
+  if (qty < 0 || qty > MAX_QTY || qty === previous) return false;
+  if (!qty) save(current.filter(line => line.sku !== sku));
+  else if (previous) save(current.map(line => line.sku === sku ? { sku, qty } : line));
+  else save([...current, { sku, qty }]);
+  return true;
 }
 
 export function addToCart(sku: string) {
-  setQty(sku, (load().find((line) => line.sku === sku)?.qty ?? 0) + 1);
+  return changeQty(sku, 1);
 }
 
 /** For "Order now": makes sure the pack is in the cart without raising the count on a second visit. */
 export function ensureInCart(sku: string) {
-  if (!load().some((line) => line.sku === sku)) setQty(sku, 1);
+  return !load().some(line => line.sku === sku) && addToCart(sku);
 }
 
-export const clearCart = () => save([]);
+/** Another tab can add items while a payment request is in flight. Keep any extra units. */
+export function removeSubmittedItems(submitted: CartLine[]) {
+  const purchased = new Map(submitted.map(({ sku, qty }) => [sku, qty]));
+  save(load().flatMap(({ sku, qty }) => {
+    const remaining = qty - (purchased.get(sku) ?? 0);
+    return remaining > 0 ? [{ sku, qty: remaining }] : [];
+  }));
+}

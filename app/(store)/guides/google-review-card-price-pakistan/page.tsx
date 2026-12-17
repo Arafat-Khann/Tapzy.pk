@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GuidePage, guideMetadata } from "@/components/GuidePage";
-import { deliveryFor, getProduct, rs } from "@/lib/catalog";
+import { deliveryFor, getProduct, packPath, rs } from "@/lib/catalog";
 import { REPLACEMENT_DAYS, SITE } from "@/lib/site";
 
 export const metadata = guideMetadata("price");
@@ -28,7 +28,9 @@ export default function Page() {
                 return (
                   <tr key={pack.sku}>
                     <th scope="row">
-                      {pack.label.replace(" ", product.id === "custom" ? " custom " : " standard ")}
+                      <Link href={packPath(product, pack)}>
+                        {pack.label.replace(" ", product.id === "custom" ? " custom " : " standard ")}
+                      </Link>
                     </th>
                     <td>{rs(pack.price)}</td>
                     <td>{delivery ? rs(delivery) : "Free"}</td>

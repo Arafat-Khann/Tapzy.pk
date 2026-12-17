@@ -1,0 +1,25 @@
+.rewards { padding-top: 32px; }
+.rewards .admin__title { margin-block: 16px 8px; }
+.rewards p { color: var(--muted); margin-block: 10px 22px; }
+.reward-counts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-block: 20px; }
+.reward-counts div { background: white; border: 1px solid var(--border); padding: clamp(10px, 2vw, 24px); border-radius: var(--leaf-small); color: var(--quiet); font-weight: 600; font-size: clamp(.77rem, 2vw, 1rem); }
+.reward-counts strong { font-size: 1.8rem; display: block; color: var(--blue); }
+.reward-table { overflow-x: auto; }
+.reward-table table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; font-size: .875rem; }
+.reward-table :is(td,th) { padding: 16px; border-bottom: 1px solid var(--border); }
+.reward-table thead { color: var(--quiet); }
+.reward-table span { display: inline-block; text-transform: capitalize; background: var(--tint); padding: 4px 9px; border-radius: 10px; font-weight: 600; }
+.reward-table [data-state=active], .reward-table [data-state=redeemed] { color: #007052; background: #e2f9ee; }
+.reward-table [data-state=expired] { color: var(--quiet); background: #f2f4f8; }
+.preview-mail { padding: clamp(14px,3vw,32px); margin-top: 32px; overflow-wrap: anywhere; }
+.preview-mail h2 { font-size: 1.5rem; }
+.preview-mail form { margin-bottom: 20px; }
+.preview-mail details { border-top: 1px solid var(--line); padding-block: 14px; }
+.preview-mail summary { cursor: pointer; font-weight: 600; }
+.preview-mail summary span { font-weight: 400; display: block; color: var(--quiet); }
+.preview-mail iframe { border: 0; width: 100%; height: 560px; margin-top: 14px; }
+.preview-mail pre { white-space: pre-wrap; }
+@media(max-width:520px) {
+  .reward-counts { gap: 6px; }
+  .reward-counts div { padding: 12px 6px; text-align: center; }
+}

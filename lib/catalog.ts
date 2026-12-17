@@ -159,6 +159,13 @@ export function getProduct(id: ProductId): Product {
   return PRODUCTS.find((product) => product.id === id)!;
 }
 
+export const packSlug = (pack: Pack) => `${pack.cards}-cards`;
+
+/** The main product URL is the single card. Larger packs have a stable, shareable address. */
+export function packPath(product: Product, pack: Pack) {
+  return product.path + (pack.cards === 1 ? "" : packSlug(pack) + "/");
+}
+
 export function findSku(sku: string) {
   for (const product of PRODUCTS) {
     const pack = product.packs.find((item) => item.sku === sku);
@@ -172,12 +179,12 @@ export const rs = (amount: number) => `Rs.\u00a0${amount.toLocaleString("en-US")
 
 export type CartLine = { sku: string; qty: number };
 export type OrderItem = { sku: string; name: string; pack: string; qty: number; price: number; total: number };
-export type Quote = { items: OrderItem[]; subtotal: number; delivery: number; total: number };
+export type Quote = { items: OrderItem[]; subtotal: number; delivery: number; discount: number; total: number };
 
 export const deliveryFor = (subtotal: number) => (subtotal === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE);
 
 /** Prices a cart. The browser uses it for display; the server uses it for the real charge. */
-export function quote(lines: CartLine[]): Quote {
+export function quote(lines: CartLine[], applyCoupon = false): Quote {
   const items = lines.flatMap(({ sku, qty }): OrderItem[] => {
     const match = findSku(sku);
     if (!match) return [];
@@ -186,5 +193,6 @@ export function quote(lines: CartLine[]): Quote {
   });
   const subtotal = items.reduce((sum, item) => sum + item.total, 0);
   const delivery = deliveryFor(subtotal);
-  return { items, subtotal, delivery, total: subtotal + delivery };
+  const discount = applyCoupon ? Math.round(subtotal * 15 / 100) : 0;
+  return { items, subtotal, delivery, discount, total: subtotal - discount + delivery };
 }

@@ -19,8 +19,9 @@ const same = (a: string, b: string) =>
 
 export async function isAdmin() {
   const password = adminPassword();
-  const [expires, signature] = ((await cookies()).get(COOKIE)?.value ?? "").split(".");
-  if (!password || !expires || !signature) return false;
+  const value = (await cookies()).get(COOKIE)?.value ?? "";
+  if (!password || !/^\d{13}\.[a-f0-9]{64}$/.test(value)) return false;
+  const [expires, signature] = value.split(".");
   return Number(expires) > Date.now() && same(signature, sign(expires, password));
 }
 

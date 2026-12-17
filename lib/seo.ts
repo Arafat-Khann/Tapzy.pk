@@ -8,6 +8,7 @@ type PageInfo = {
   title: string;
   description: string;
   path: string;
+  canonical?: string;
   image?: { src: string; alt: string };
   /** Set for guides, which are articles. ISO dates. */
   published?: string;
@@ -15,13 +16,13 @@ type PageInfo = {
 };
 
 /** Title, description, canonical address and share preview for one page. */
-export function pageMetadata({ title, description, path, image, published, updated }: PageInfo): Metadata {
+export function pageMetadata({ title, description, path, canonical = path, image, published, updated }: PageInfo): Metadata {
   const preview = image ?? REVIEW_PHOTO;
   const shared = { siteName: SITE.name, locale: "en_PK", title, description, url: path, images: [{ url: preview.src, alt: preview.alt }] };
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical },
     openGraph: published ? { ...shared, type: "article", publishedTime: published, modifiedTime: updated } : { ...shared, type: "website" },
   };
 }
