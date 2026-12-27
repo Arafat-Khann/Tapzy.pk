@@ -5,6 +5,7 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from "react
 import { addToCart, ensureInCart, useCart } from "@/lib/cart";
 import { deliveryFor, getProduct, packPath, quote, rs, type Pack, type ProductId } from "@/lib/catalog";
 import { track } from "@/lib/pixel";
+import { SITE, whatsappLink } from "@/lib/site";
 import { useOpenCart } from "./CartDrawer";
 import { usePackFocus } from "./PackFocus";
 
@@ -44,10 +45,11 @@ export function BuyBox({ id, selectedSku }: { id: ProductId; selectedSku: string
     pendingPackFocus?.remember(item.sku);
     startTransition(() => {
       setSku(item.sku);
-      const url = new URL(window.location.href);
-      url.pathname = packPath(product, item);
-      url.searchParams.delete("id");
-      router.replace(url.pathname + url.search + url.hash, { scroll: false });
+      const url = new URL(packPath(product, item), window.location.origin);
+      for (const [key, value] of new URLSearchParams(window.location.search)) {
+        if (key !== "id" && key !== "pack") url.searchParams.append(key, value);
+      }
+      router.replace(url.pathname + url.search + window.location.hash, { scroll: false });
     });
   }
 
@@ -71,25 +73,36 @@ export function BuyBox({ id, selectedSku }: { id: ProductId; selectedSku: string
       {packs.length > 1 ? (
         <fieldset className="packs" ref={group}>
           <legend>How many do you need?</legend>
-          {packs.map((item) => (
-            <label key={item.sku} className="pack">
-              <input
-                type="radio"
-                name={`pack-${id}`}
-                value={item.sku}
-                checked={item.sku === sku}
-                onChange={() => selectPack(item)}
-              />
-              <span className="pack__label">
-                <strong>{item.label}</strong>
-                <span>{deliveryFor(item.price) ? `${rs(Math.round(item.price / item.cards))} each` : "Free delivery"}</span>
-              </span>
-              {item.tag && <span className="pack__tag">{item.tag}</span>}
-              <span className="price">
-                {item.was && <s>{rs(item.was)}</s>} <strong>{rs(item.price)}</strong>
-              </span>
-            </label>
-          ))}
+          {packs.map((item) => {
+            const saving = packs[0].price * item.cards - item.price;
+            return (
+              <label key={item.sku} className="pack">
+                <input
+                  type="radio"
+                  name={`pack-${id}`}
+                  value={item.sku}
+                  checked={item.sku === sku}
+                  onChange={() => selectPack(item)}
+                />
+                <span className="pack__label">
+                  <span className="pack__title">
+                    <strong>{item.title ?? item.label}</strong>
+                    {item.title && <span className="sr-only"> ({item.label})</span>}
+                    {item.tag && <span className="pack__tag">{item.tag}</span>}
+                  </span>
+                  <span className="pack__details">
+                    <span>{rs(item.price / item.cards)} each</span>
+                    {!deliveryFor(item.price) && <span>Free delivery</span>}
+                  </span>
+                </span>
+                <span className="price">
+                  <strong>{rs(item.price)}</strong>
+                  {saving > 0 && <span className="pack__saving">Save {rs(saving)}</span>}
+                </span>
+              </label>
+            );
+          })}
+          <p className="packs__note">Savings vs. buying individual cards.</p>
         </fieldset>
       ) : (
         <p className="price price--large">
@@ -119,6 +132,21 @@ export function BuyBox({ id, selectedSku }: { id: ProductId; selectedSku: string
           `${rs(checkout.total)} with free delivery`
         )}
       </p>
+
+      {product.setup === "google" && (
+        <section className="buy__enquiry">
+          <h2>Need more than 10 cards or ordering for multiple branches?</h2>
+          <p>Get a personalised quotation for your business.</p>
+          <a
+            className="button button--quiet button--small"
+            href={whatsappLink(`Assalam o Alaikum ${SITE.name}, could I get a bulk quotation for the ${id === "custom" ? "Custom" : "Standard"} Google Review Card for my business?`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ask on WhatsApp
+          </a>
+        </section>
+      )}
 
       <div className={pastButton ? "buy-bar buy-bar--show" : "buy-bar"} inert={!pastButton}>
         <span>

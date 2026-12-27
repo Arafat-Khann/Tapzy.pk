@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import "./ts-loader.mjs";
 
-const { PRODUCTS, deliveryFor, packPath } = await import("../lib/catalog.ts");
+const { PRODUCTS, deliveryFor, packPath, rs } = await import("../lib/catalog.ts");
 const { SITE } = await import("../lib/site.ts");
 
 const port = process.argv[2] ?? process.env.PREVIEW_PORT ?? "3001";
@@ -58,12 +58,23 @@ assert.ok(guide);
 let offers = 0;
 for (const product of PRODUCTS) {
   assert.ok(paths.includes(product.path), product.path);
+  const main = pages.get(product.path);
+  const enquiry = main.match(/<section class="buy__enquiry">.*?href="([^"]+)"/)?.[1];
+  if (product.setup === "google") {
+    const link = new URL(enquiry);
+    assert.equal(link.origin + link.pathname, "https://wa.me/923375392443");
+    const type = product.id === "custom" ? "Custom" : "Standard";
+    assert.ok(link.searchParams.get("text").includes(type + " Google Review Card"));
+  } else {
+    assert.equal(enquiry, undefined);
+  }
   for (const image of product.images) {
     assert.ok(sitemap.includes("<image:loc>" + SITE.url + image.src + "</image:loc>"));
     images.add(image.src);
   }
   for (const pack of product.packs) {
     const path = packPath(product, pack);
+    if (pack.cards > 3) assert.equal(new URL(path, base).pathname, product.path);
     if (path !== product.path) {
       assert.ok(!paths.includes(path), "Duplicate sitemap entry for " + path);
       await checkPage(path, product.path);
@@ -73,6 +84,13 @@ for (const product of PRODUCTS) {
       assert.ok(guide.includes('href="' + path + '"'), "Missing guide link " + path);
       const selected = matches(page, /<input ([^>]+)>/g).filter(tag => tag.includes('checked='));
       assert.ok(selected.length === 1 && selected[0].includes('value="' + pack.sku + '"'), path);
+      const row = matches(page, /<label class="pack">(.*?)<\/label>/g)
+        .find(label => label.includes('value="' + pack.sku + '"')).replaceAll("<!-- -->", "");
+      assert.ok(row.includes(rs(pack.price)) && row.includes(rs(pack.price / pack.cards) + " each"), path);
+      assert.equal(row.includes("Free delivery"), deliveryFor(pack.price) === 0, path);
+      assert.equal(row.includes("Best Value"), pack.cards === 10, path);
+      const saving = product.packs[0].price * pack.cards - pack.price;
+      assert.equal(row.match(/Save ([^<]+)/)?.[1], saving ? rs(saving) : undefined, path);
     }
     const schemas = matches(page, /<script type="application\/ld\+json">([^<]+)<\/script>/g).map(data => JSON.parse(data));
     assert.ok(schemas.some(data => data["@type"] === "BreadcrumbList"), path);

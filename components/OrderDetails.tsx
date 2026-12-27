@@ -34,7 +34,13 @@ export function OrderDetails({ order, save, busy }: {
           <h3>Items</h3>
           {order.items?.map(item => (
             <p className="admin__line" key={item.sku}>
-              <span>{item.qty} × {item.name} ({item.pack})</span><b>{rs(item.total)}</b>
+              <span>
+                {item.qty} × {item.name} ({item.pack})
+                {item.cards && item.cards > 1 && item.qty > 1 && (
+                  <small><br />{rs(item.price)} per pack · {item.cards * item.qty} cards total</small>
+                )}
+              </span>
+              <b>{rs(item.total)}</b>
             </p>
           )) ?? <p>{order.quantity} × {order.package?.replaceAll("_", " ")}</p>}
           {order.discount_amount > 0 && <p className="admin__line">Coupon (15% off) <b>−{rs(order.discount_amount)}</b></p>}

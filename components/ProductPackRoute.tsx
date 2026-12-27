@@ -2,15 +2,20 @@ import { notFound } from "next/navigation";
 import { getProduct, packSlug, type ProductId } from "@/lib/catalog";
 import { ProductPage, productMetadata } from "./ProductPage";
 
-type Props = { params: Promise<{ pack: string }> };
+type Props = {
+  params: Promise<{ pack?: string }>;
+  searchParams: Promise<{ pack?: string | string[] }>;
+};
 
 export function productPackRoute(id: ProductId) {
   const product = getProduct(id);
-  const variants = product.packs.filter(pack => pack.cards > 1);
+  const variants = product.packs.filter(pack => packSlug(pack));
 
-  async function resolve({ params }: Props) {
+  async function resolve({ params, searchParams }: Props) {
     const { pack } = await params;
-    return variants.find(item => packSlug(item) === pack) ?? notFound();
+    if (pack) return variants.find(item => packSlug(item) === pack) ?? notFound();
+    const size = (await searchParams).pack;
+    return product.packs.find(item => item.cards > 1 && String(item.cards) === size);
   }
 
   return {

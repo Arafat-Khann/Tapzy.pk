@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { localDatabase, insertOrder, sample, sql, rest } from "./database.mjs";
+import "./ts-loader.mjs";
+
+const { parseOrder } = await import("../lib/order-input.ts");
+const { createOrder } = await import("../lib/orders.ts");
 
 let db;
 const scalar = async (query, args) => Object.values((await db.query(query, args)).rows[0])[0];
@@ -169,6 +173,41 @@ const due = id => db.query("update tapzy_private.customer_mail set due_at=now() 
 const report = () => scalar("select public.coupon_report(1)");
 const receipt = row => scalar("select public.order_receipt($1)", [row.confirmation_token]);
 const requestOffer = row => scalar("select public.request_order_offer($1,$2)", [row.confirmation_token,row.order_number]);
+
+test("review packs are priced on the server and survive checkout, receipt and admin readback", async t => {
+  // Route the real order writer through the preview adapter, never a live Supabase project.
+  t.mock.property(process, "env", { ...process.env, SUPABASE_URL: "https://example.invalid", SUPABASE_SERVICE_ROLE_KEY: "test" });
+  t.mock.method(globalThis, "fetch", async (url, init) =>
+    Response.json(await rest(db, init.method, new URL(url), JSON.parse(init.body))));
+  await db.exec("begin; set local role service_role");
+  t.after(() => db.exec("rollback"));
+
+  const customer = {
+    name: "Pack Test", phone: "03000000000", email: "packs@example.test",
+    city: "Islamabad", address: "Example address", payment: "cod",
+  };
+  for (const [cards, standard, custom] of [
+    [1, 2000, 2500], [2, 3500, 4500], [3, 5000, 6500], [5, 8000, 9500], [10, 15000, 18000],
+  ]) {
+    for (const [id, name, price] of [["review", "Google Review Card", standard], ["custom", "Custom Design Review Card", custom]]) {
+      const sku = `${id}-${cards}`;
+      const pack = cards === 1 ? "1 card" : `${cards} cards`;
+      for (const qty of [1, 2]) {
+        const lines = [{ sku, qty, cards: 99, price: 1, total: 1 }];
+        const { order } = parseOrder({ ...customer, lines });
+        assert.deepEqual(order?.lines, [{ sku, qty }], sku);
+        const { order: saved } = await createOrder(order, crypto.randomUUID());
+        const subtotal = price * qty;
+        const delivery = subtotal >= 5000 ? 0 : 300;
+        assert.deepEqual((await claimMail(saved.id)).order.items, saved.items, sku);
+        for (const row of [saved, await receipt(saved), (await dashboard(saved.order_number)).orders[0]]) {
+          assert.deepEqual(row.items, [{ sku, name, pack, cards, qty, price, total: subtotal }], sku);
+          assert.deepEqual([row.subtotal, row.delivery_fee, row.total_amount], [subtotal, delivery, subtotal + delivery], sku);
+        }
+      }
+    }
+  }
+});
 
 test("confirmations are automatic even without marketing consent and never duplicate on retries", async () => {
   const data = sample();

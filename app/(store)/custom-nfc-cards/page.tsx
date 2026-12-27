@@ -1,7 +1,5 @@
-import { ProductPage, productMetadata } from "@/components/ProductPage";
+import { productPackRoute } from "@/components/ProductPackRoute";
 
-export const metadata = productMetadata("custom");
-
-export default function Page() {
-  return <ProductPage id="custom" />;
-}
+const route = productPackRoute("custom");
+export const generateMetadata = route.generateMetadata;
+export default route.Page;

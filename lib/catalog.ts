@@ -13,12 +13,26 @@ export const MAX_QTY = 20;
 export type Pack = {
   sku: string;
   label: string;
+  title?: string;
   cards: number;
   price: number;
   /** Earlier price, shown struck through. */
   was?: number;
   tag?: string;
 };
+
+const reviewPackTitles = { 1: "Single", 2: "Duo", 3: "Trio", 5: "Five Pack", 10: "Ten Pack" };
+
+function reviewPack(id: "review" | "custom", cards: keyof typeof reviewPackTitles, price: number): Pack {
+  return {
+    sku: `${id}-${cards}`,
+    label: cards === 1 ? "1 card" : `${cards} cards`,
+    title: reviewPackTitles[cards],
+    cards,
+    price,
+    tag: cards === 10 ? "Best Value" : undefined,
+  };
+}
 
 export type ProductId = "review" | "custom" | "linkedin" | "instagram";
 export type SetupKey = "google" | "linkedin" | "instagram";
@@ -51,9 +65,11 @@ export const PRODUCTS: Product[] = [
     summary:
       "Keep it on your counter. Customers tap with their phone or scan the QR code, and your Google review page opens straight away.",
     packs: [
-      { sku: "review-1", label: "1 card", cards: 1, price: 2000, was: 3500 },
-      { sku: "review-2", label: "2 cards", cards: 2, price: 3500, was: 6000 },
-      { sku: "review-3", label: "3 cards", cards: 3, price: 5000, was: 9000, tag: "Best value" },
+      reviewPack("review", 1, 2000),
+      reviewPack("review", 2, 3500),
+      reviewPack("review", 3, 5000),
+      reviewPack("review", 5, 8000),
+      reviewPack("review", 10, 15000),
     ],
     images: [
       { src: "/images/google-review-card.jpg", alt: "Tapzypk Google review card with an NFC tap area and a QR code" },
@@ -85,9 +101,11 @@ export const PRODUCTS: Product[] = [
     summary:
       "We design the card around your logo, name and colours. It opens your Google review page with a tap or a scan, just like our standard card.",
     packs: [
-      { sku: "custom-1", label: "1 card", cards: 1, price: 2500, was: 4000 },
-      { sku: "custom-2", label: "2 cards", cards: 2, price: 4500, was: 7000 },
-      { sku: "custom-3", label: "3 cards", cards: 3, price: 6500, was: 10000, tag: "Best value" },
+      reviewPack("custom", 1, 2500),
+      reviewPack("custom", 2, 4500),
+      reviewPack("custom", 3, 6500),
+      reviewPack("custom", 5, 9500),
+      reviewPack("custom", 10, 18000),
     ],
     images: [{ src: "/images/custom-card.jpg", alt: "Google review card designed in green with a restaurant's own name" }],
     points: [
@@ -159,11 +177,13 @@ export function getProduct(id: ProductId): Product {
   return PRODUCTS.find((product) => product.id === id)!;
 }
 
-export const packSlug = (pack: Pack) => `${pack.cards}-cards`;
+/** Keep the existing Duo and Trio links. New sizes are selections on the product URL. */
+export const packSlug = (pack: Pack) => pack.cards === 2 || pack.cards === 3 ? `${pack.cards}-cards` : null;
 
-/** The main product URL is the single card. Larger packs have a stable, shareable address. */
 export function packPath(product: Product, pack: Pack) {
-  return product.path + (pack.cards === 1 ? "" : packSlug(pack) + "/");
+  if (pack.cards === 1) return product.path;
+  const slug = packSlug(pack);
+  return product.path + (slug ? `${slug}/` : `?pack=${pack.cards}`);
 }
 
 export function findSku(sku: string) {
@@ -175,10 +195,11 @@ export function findSku(sku: string) {
 }
 
 /** The space is a non-breaking one, so a price never splits over two lines. */
-export const rs = (amount: number) => `Rs.\u00a0${amount.toLocaleString("en-US")}`;
+export const rs = (amount: number) => `Rs.\u00a0${amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
 export type CartLine = { sku: string; qty: number };
-export type OrderItem = { sku: string; name: string; pack: string; qty: number; price: number; total: number };
+/** Quantity and unit price are per pack. Older snapshots only have the text pack label. */
+export type OrderItem = { sku: string; name: string; pack: string; cards?: number; qty: number; price: number; total: number };
 export type Quote = { items: OrderItem[]; subtotal: number; delivery: number; discount: number; total: number };
 
 export const deliveryFor = (subtotal: number) => (subtotal === 0 || subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE);
@@ -189,7 +210,7 @@ export function quote(lines: CartLine[], applyCoupon = false): Quote {
     const match = findSku(sku);
     if (!match) return [];
     const { product, pack } = match;
-    return [{ sku, name: product.name, pack: pack.label, qty, price: pack.price, total: pack.price * qty }];
+    return [{ sku, name: product.name, pack: pack.label, cards: pack.cards, qty, price: pack.price, total: pack.price * qty }];
   });
   const subtotal = items.reduce((sum, item) => sum + item.total, 0);
   const delivery = deliveryFor(subtotal);

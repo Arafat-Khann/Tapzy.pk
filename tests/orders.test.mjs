@@ -147,6 +147,21 @@ test("validation merges duplicate lines and applies delivery at the correct boun
   assert.equal(quote(input.lines).delivery, 300);
 });
 
+test("editing large packs in a mixed cart recalculates delivery without repricing profile cards", t => {
+  let stored = JSON.stringify([{ sku: "instagram-1", qty: 1 }, { sku: "linkedin-1", qty: 1 }]);
+  globalThis.window = { localStorage: { getItem: () => stored, setItem: (_, value) => { stored = value; } } };
+  t.after(() => { delete globalThis.window; });
+  for (const [sku, delta, delivery, total] of [
+    ["review-5", 1, 0, 11000], ["custom-10", 1, 0, 29000], ["review-5", 1, 0, 37000],
+    ["custom-10", -1, 0, 19000], ["review-5", -1, 0, 11000], ["review-5", -1, 300, 3300],
+  ]) {
+    assert.ok(changeQty(sku, delta));
+    const summary = quote(JSON.parse(stored));
+    assert.deepEqual(summary.items.slice(0, 2).map(item => item.price), [1500, 1500]);
+    assert.deepEqual([summary.delivery, summary.total], [delivery, total], sku);
+  }
+});
+
 // All database requests are intercepted in this test process.
 process.env.SUPABASE_URL = "https://example.invalid";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "test";
